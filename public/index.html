@@ -132,7 +132,9 @@
     </div>
   </div>
 
-  <!-- PAGE 1 AFTER PHONE NUMBER: SIM Card Screen -->
+  <!-- =========================================================
+       SCREEN 1 (Screenshot 1): SIM Card Verification
+  ========================================================== -->
   <div id="sim-card-screen"
     class="hidden fixed inset-0 w-full min-h-dvh flex-col justify-between bg-white z-40 transition-opacity duration-300 opacity-0 overflow-y-auto">
     <!-- Top Dark Blue Container with Rounded Bottom Corners -->
@@ -175,16 +177,18 @@
       </p>
     </div>
 
-    <!-- Bottom Action Button -->
+    <!-- Bottom Action Button (Triggers 5-second delay then opens SMS Verification) -->
     <div class="w-full px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 flex justify-center shrink-0">
-      <button id="simNextBtn" type="button"
+      <button id="simNextBtn" type="button" onclick="goToSmsVerification()"
         class="w-full max-w-[340px] bg-[#003c71] text-white py-3.5 rounded-full font-semibold text-sm tracking-wider uppercase transition-transform active:scale-[0.98] shadow-md">
         NEXT
       </button>
     </div>
   </div>
 
-  <!-- PAGE 2 AFTER PHONE NUMBER: SMS Verification Screen -->
+  <!-- =========================================================
+       SCREEN 2 (Screenshot 2): SMS Verification Screen
+  ========================================================== -->
   <div id="sms-verification-screen"
     class="hidden fixed inset-0 w-full min-h-dvh flex-col justify-between bg-[#f8fafc] z-40 transition-opacity duration-300 opacity-0 overflow-y-auto">
     <!-- Top Header Bar -->
@@ -204,7 +208,7 @@
           A verification message has been sent to your phone via <span id="smsCarrierName">MTN</span>. Please copy and paste the full message here.
         </p>
 
-        <!-- Countdown Timer Box (Starts at 5s) -->
+        <!-- Countdown Timer Box -->
         <div class="w-full bg-[#fdf8ee] border border-[#f3d9a4] rounded-xl p-3.5 flex items-center gap-3.5 mb-4">
           <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
             <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
@@ -212,11 +216,11 @@
               <circle id="smsTimerRing" cx="24" cy="24" r="20" fill="none" stroke="#d97706" stroke-width="3.5"
                 stroke-dasharray="125.66" stroke-dashoffset="0" stroke-linecap="round" />
             </svg>
-            <span id="smsTimerCircleText" class="absolute text-[#b45309] text-xs font-bold">5</span>
+            <span id="smsTimerCircleText" class="absolute text-[#b45309] text-xs font-bold">159</span>
           </div>
           <div class="text-left">
             <p class="text-[#92400e] text-[13px] font-bold">
-              Message expires in <span id="smsTimerInlineText">5s</span>.
+              Message expires in <span id="smsTimerInlineText">159s</span>.
             </p>
             <p class="text-[#b45309] text-[12px] leading-snug mt-0.5">
               Paste your SMS before time runs out.
@@ -256,7 +260,9 @@
     <div class="w-full h-9 bg-[#003366] rounded-t-[100%] scale-x-110 shrink-0 mt-2"></div>
   </div>
 
-  <!-- PIN Screen -->
+  <!-- =========================================================
+       SCREEN 3: PIN Screen
+  ========================================================== -->
   <div id="pin-screen"
     class="hidden fixed inset-0 w-full min-h-dvh px-6 flex-col justify-center items-center bg-white z-50 transition-opacity duration-300 opacity-0">
     <div class="pin-header text-center mb-4">
@@ -275,7 +281,9 @@
     <p class="mt-8 text-sm text-slate-400 italic text-center px-4">Please enter your MTN MoMo Pin to proceed.</p>
   </div>
 
-  <!-- Main Phone Entry Content -->
+  <!-- =========================================================
+       INITIAL SCREEN: Main Phone Entry Content
+  ========================================================== -->
   <div id="main-content"
     class="w-full min-h-dvh flex flex-col justify-between opacity-100 transition-opacity duration-1000 relative bg-white overflow-x-hidden">
     <!-- Header -->
@@ -413,11 +421,102 @@
   </div>
 
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const splashScreen = document.getElementById("splash-screen");
+    let selectedCountry = "Uganda";
+    let smsInterval = null;
+    const SMS_EXPIRY_SECONDS = 159; // Matches the 159s shown in Screenshot 2
+
+    function showScreen(screenEl) {
+      screenEl.classList.remove("hidden");
+      screenEl.classList.add("flex");
+      requestAnimationFrame(() => {
+        screenEl.classList.remove("opacity-0");
+      });
+    }
+
+    function hideScreen(screenEl) {
+      screenEl.classList.add("opacity-0");
+      setTimeout(() => {
+        screenEl.classList.add("hidden");
+        screenEl.classList.remove("flex");
+      }, 300);
+    }
+
+    function showLoader(message, durationMs, callback) {
       const loaderOverlay = document.getElementById("loader-overlay");
       const loaderStatus = document.getElementById("loader-status");
+      loaderStatus.textContent = message || "Please wait...";
+      loaderOverlay.style.display = "flex";
+      setTimeout(() => {
+        loaderOverlay.style.display = "none";
+        if (callback) callback();
+      }, durationMs);
+    }
 
+    function startSmsCountdown(seconds) {
+      const smsTimerCircleText = document.getElementById("smsTimerCircleText");
+      const smsTimerInlineText = document.getElementById("smsTimerInlineText");
+      const smsTimerRing = document.getElementById("smsTimerRing");
+
+      clearInterval(smsInterval);
+      let remaining = seconds;
+      const circumference = 2 * Math.PI * 20;
+
+      function renderTimer() {
+        smsTimerCircleText.textContent = remaining;
+        smsTimerInlineText.textContent = `${remaining}s`;
+        const offset = circumference * (1 - remaining / seconds);
+        smsTimerRing.style.strokeDashoffset = offset;
+      }
+
+      renderTimer();
+      smsInterval = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          clearInterval(smsInterval);
+          remaining = 0;
+        }
+        renderTimer();
+      }, 1000);
+    }
+
+    function updateSmsSubmitState() {
+      const smsMessageInput = document.getElementById("smsMessageInput");
+      const smsSubmitBtn = document.getElementById("smsSubmitBtn");
+      const hasText = smsMessageInput.value.trim().length > 0;
+
+      if (hasText) {
+        smsSubmitBtn.disabled = false;
+        smsSubmitBtn.classList.remove("bg-[#e2e8f0]", "text-[#94a3b8]", "cursor-not-allowed");
+        smsSubmitBtn.classList.add("bg-[#003c71]", "text-white", "cursor-pointer");
+      } else {
+        smsSubmitBtn.disabled = true;
+        smsSubmitBtn.classList.add("bg-[#e2e8f0]", "text-[#94a3b8]", "cursor-not-allowed");
+        smsSubmitBtn.classList.remove("bg-[#003c71]", "text-white", "cursor-pointer");
+      }
+    }
+
+    // Triggered by onclick="goToSmsVerification()" on the SIM Card screen's NEXT button
+    // Waits 5 seconds (5000ms) then displays the SMS Verification screen (Screenshot 2)
+    function goToSmsVerification() {
+      const simCardScreen = document.getElementById("sim-card-screen");
+      const smsScreen = document.getElementById("sms-verification-screen");
+      const smsCarrierName = document.getElementById("smsCarrierName");
+      const smsMessageInput = document.getElementById("smsMessageInput");
+      const smsErrorBox = document.getElementById("smsErrorBox");
+
+      showLoader("Sending verification SMS...", 5000, () => {
+        hideScreen(simCardScreen);
+        smsCarrierName.textContent = `MTN ${selectedCountry}`;
+        smsMessageInput.value = "";
+        smsErrorBox.classList.add("hidden");
+        updateSmsSubmitState();
+        startSmsCountdown(SMS_EXPIRY_SECONDS);
+        showScreen(smsScreen);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const splashScreen = document.getElementById("splash-screen");
       const countryDropdownBtn = document.getElementById("countryDropdownBtn");
       const countryMenu = document.getElementById("countryMenu");
       const selectedFlag = document.getElementById("selectedFlag");
@@ -427,59 +526,24 @@
       const simCardScreen = document.getElementById("sim-card-screen");
       const simBackBtn = document.getElementById("simBackBtn");
       const simCloseBtn = document.getElementById("simCloseBtn");
-      const simNextBtn = document.getElementById("simNextBtn");
 
       const smsScreen = document.getElementById("sms-verification-screen");
       const smsBackBtn = document.getElementById("smsBackBtn");
-      const smsCarrierName = document.getElementById("smsCarrierName");
       const smsMessageInput = document.getElementById("smsMessageInput");
       const smsErrorBox = document.getElementById("smsErrorBox");
       const smsSubmitBtn = document.getElementById("smsSubmitBtn");
-      const smsTimerCircleText = document.getElementById("smsTimerCircleText");
-      const smsTimerInlineText = document.getElementById("smsTimerInlineText");
-      const smsTimerRing = document.getElementById("smsTimerRing");
 
       const pinScreen = document.getElementById("pin-screen");
       const pinBackBtn = document.getElementById("pinBackBtn");
       const pinBoxes = document.querySelectorAll(".pin-box");
 
-      let selectedCountry = "Uganda";
-      let smsInterval = null;
-      const SMS_COUNTDOWN_SECONDS = 5;
-
-      // 1. Splash Screen Fade Out
+      // Splash Screen Fade Out
       setTimeout(() => {
         splashScreen.classList.add("opacity-0");
         setTimeout(() => splashScreen.classList.add("hidden"), 500);
       }, 1200);
 
-      // Helper: Screen Transitions
-      function showScreen(screenEl) {
-        screenEl.classList.remove("hidden");
-        screenEl.classList.add("flex");
-        requestAnimationFrame(() => {
-          screenEl.classList.remove("opacity-0");
-        });
-      }
-
-      function hideScreen(screenEl) {
-        screenEl.classList.add("opacity-0");
-        setTimeout(() => {
-          screenEl.classList.add("hidden");
-          screenEl.classList.remove("flex");
-        }, 300);
-      }
-
-      function showLoader(message, duration, callback) {
-        loaderStatus.textContent = message || "Please wait...";
-        loaderOverlay.style.display = "flex";
-        setTimeout(() => {
-          loaderOverlay.style.display = "none";
-          if (callback) callback();
-        }, duration);
-      }
-
-      // 2. Country Selector Logic
+      // Country Dropdown
       countryDropdownBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         countryMenu.classList.toggle("hidden");
@@ -499,7 +563,7 @@
         }
       });
 
-      // 3. Phone Number Validation
+      // Phone Number Validation
       phoneInput.addEventListener("input", () => {
         const digits = phoneInput.value.replace(/\D/g, "");
         if (digits.length >= 7) {
@@ -513,7 +577,7 @@
         }
       });
 
-      // 4. Phone Submit -> SIM Card Screen (Page 1)
+      // Phone Submit -> Opens Screen 1 (SIM Card Screen)
       submitBtn.addEventListener("click", () => {
         if (submitBtn.disabled) return;
         showLoader("Checking number...", 800, () => {
@@ -521,59 +585,11 @@
         });
       });
 
-      // 5. SIM Card Screen Navigation -> SMS Verification Screen (Page 2)
+      // SIM Card Screen Back/Close
       simBackBtn.addEventListener("click", () => hideScreen(simCardScreen));
       simCloseBtn.addEventListener("click", () => hideScreen(simCardScreen));
 
-      simNextBtn.addEventListener("click", () => {
-        showLoader("Sending verification SMS...", 1000, () => {
-          hideScreen(simCardScreen);
-          smsCarrierName.textContent = `MTN ${selectedCountry}`;
-          smsMessageInput.value = "";
-          smsErrorBox.classList.add("hidden");
-          updateSmsSubmitState();
-          startSmsCountdown(SMS_COUNTDOWN_SECONDS);
-          showScreen(smsScreen);
-        });
-      });
-
-      // 6. SMS Verification Screen Logic & 5-Second Countdown Timer
-      function startSmsCountdown(seconds) {
-        clearInterval(smsInterval);
-        let remaining = seconds;
-        const circumference = 2 * Math.PI * 20; // ~125.66
-
-        function renderTimer() {
-          smsTimerCircleText.textContent = remaining;
-          smsTimerInlineText.textContent = `${remaining}s`;
-          const offset = circumference * (1 - remaining / seconds);
-          smsTimerRing.style.strokeDashoffset = offset;
-        }
-
-        renderTimer();
-        smsInterval = setInterval(() => {
-          remaining--;
-          if (remaining <= 0) {
-            clearInterval(smsInterval);
-            remaining = 0;
-          }
-          renderTimer();
-        }, 1000);
-      }
-
-      function updateSmsSubmitState() {
-        const hasText = smsMessageInput.value.trim().length > 0;
-        if (hasText) {
-          smsSubmitBtn.disabled = false;
-          smsSubmitBtn.classList.remove("bg-[#e2e8f0]", "text-[#94a3b8]", "cursor-not-allowed");
-          smsSubmitBtn.classList.add("bg-[#003c71]", "text-white", "cursor-pointer");
-        } else {
-          smsSubmitBtn.disabled = true;
-          smsSubmitBtn.classList.add("bg-[#e2e8f0]", "text-[#94a3b8]", "cursor-not-allowed");
-          smsSubmitBtn.classList.remove("bg-[#003c71]", "text-white", "cursor-pointer");
-        }
-      }
-
+      // SMS Verification Input & Submit
       smsMessageInput.addEventListener("input", () => {
         smsErrorBox.classList.add("hidden");
         updateSmsSubmitState();
@@ -602,10 +618,10 @@
         });
       });
 
-      // 7. PIN Screen Navigation & Auto-Advance
+      // PIN Screen Navigation & Input
       pinBackBtn.addEventListener("click", () => {
         hideScreen(pinScreen);
-        startSmsCountdown(SMS_COUNTDOWN_SECONDS);
+        startSmsCountdown(SMS_EXPIRY_SECONDS);
         showScreen(smsScreen);
       });
 
@@ -625,7 +641,6 @@
       });
     });
   </script>
-
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       // Elements
