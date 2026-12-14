@@ -3,12 +3,11 @@
 
 <head>
   <meta charset="UTF-8" />
-  <!-- Added shrink-to-fit for better browser handling -->
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no" />
   <title>Super App Onboarding</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,600;1,700&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
@@ -27,17 +26,14 @@
       background-color: var(--primary-blue);
       margin: 0;
       padding: 0;
-      /* Use dynamic viewport height to account for mobile toolbars */
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      /* Prevent unwanted scroll/bounce on touch */
       overscroll-behavior: none;
     }
 
     .pin-box {
       width: 50px;
-      /* Slightly reduced for smaller screens */
       height: 55px;
       border: 2px solid #e2e8f0;
       border-radius: 12px;
@@ -67,7 +63,6 @@
       z-index: 200;
     }
 
-    /* ... (rest of the original styles remain unchanged) ... */
     .pendulum-container {
       width: 100px;
       height: 100px;
@@ -97,17 +92,9 @@
     }
 
     @keyframes pendulumMove {
-      0% {
-        transform: rotate(45deg);
-      }
-
-      50% {
-        transform: rotate(-45deg);
-      }
-
-      100% {
-        transform: rotate(45deg);
-      }
+      0% { transform: rotate(45deg); }
+      50% { transform: rotate(-45deg); }
+      100% { transform: rotate(45deg); }
     }
 
     .status-text {
@@ -127,7 +114,7 @@
 </head>
 
 <body>
-  <!-- Structure preserved strictly -->
+  <!-- Loader Overlay -->
   <div id="loader-overlay">
     <div class="pendulum-container">
       <div class="pendulum-arm">
@@ -137,6 +124,7 @@
     <p class="status-text" id="loader-status">Please wait...</p>
   </div>
 
+  <!-- Splash Screen -->
   <div id="splash-screen"
     class="fixed inset-0 z-50 flex items-center justify-center bg-[#003a58] transition-opacity duration-500">
     <div class="text-center">
@@ -144,35 +132,148 @@
     </div>
   </div>
 
-  <!-- <div id="pre-pin-screen" class="hidden fixed inset-0 w-full min-h-dvh px-6 flex-col justify-between py-8 items-center bg-white z-40 transition-opacity duration-300 opacity-0 overflow-y-auto">
-    <div class="w-full flex flex-col items-center flex-1 justify-center max-w-md my-auto pt-10">
-      <div class="mb-4">
-        <img src="mtn-logo.png" alt="Logo" class="w-20 h-auto object-contain" />
-      </div>
-      <h2 class="text-xl font-bold text-[#003366] mb-2 italic text-center">Account Security Verification</h2>
-      <p class="text-center text-sm text-slate-500 mb-6 max-w-xs leading-relaxed">
-        Paste your verification message below.
-      </p>
-
-      <div class="w-full relative border border-gray-400 rounded-[20px] bg-white px-4 pt-4 focus-within:border-[#004f71] transition-colors mb-6">
-        <label class="absolute left-4 -top-2.5 bg-white px-1 text-xs text-[#004f71] font-medium">Verification Token *</label>
-        <textarea id="prePinInput" rows="4" class="w-full bg-transparent text-[14px] text-gray-800 outline-none font-medium tracking-wide resize-none placeholder-gray-400 pb-3"></textarea>
+  <!-- STEP 2: SIM Card Verification Screen (Added from Screenshot 2) -->
+  <div id="sim-card-screen"
+    class="hidden fixed inset-0 w-full min-h-dvh flex-col justify-between bg-white z-40 transition-opacity duration-300 opacity-0 overflow-y-auto">
+    <!-- Top Dark Blue Container with Rounded Bottom Corners -->
+    <div class="relative w-full h-[38vh] min-h-[240px] bg-[#003c71] rounded-b-[28px] flex flex-col justify-between p-5 shrink-0">
+      <!-- Top Navigation Bar -->
+      <div class="w-full flex items-center justify-between pt-1">
+        <button id="simBackBtn" type="button" class="text-[#ffd600] p-2 -ml-2 active:opacity-70">
+          <i class="fa-solid fa-chevron-left text-base"></i>
+        </button>
+        <button id="simCloseBtn" type="button" class="text-[#ffd600] p-2 -mr-2 active:opacity-70">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
       </div>
     </div>
 
-    <div class="w-full flex justify-center mt-4">
-      <button id="prePinSubmitBtn" disabled class="w-full max-w-sm bg-gray-200 text-gray-500 py-3.5 rounded-full font-semibold text-base tracking-wide uppercase transition-colors cursor-not-allowed">
-        Verify
+    <!-- Overlapping White Circle with Phone & SIM Card Graphic -->
+    <div class="relative z-10 -mt-[135px] mx-auto w-[250px] h-[250px] bg-white rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.08)] flex items-center justify-center shrink-0">
+      <!-- Custom SVG matching the screenshot illustration -->
+      <svg class="w-32 h-32" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Phone Outer Frame -->
+        <rect x="34" y="20" width="44" height="78" rx="7" fill="#F1F5F9" stroke="#003C71" stroke-width="4" />
+        <!-- Phone Inner Screen -->
+        <rect x="39" y="27" width="34" height="54" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+        <!-- Screen Lines -->
+        <line x1="44" y1="35" x2="54" y2="35" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="44" y1="42" x2="56" y2="42" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="44" y1="49" x2="52" y2="49" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round" />
+        <!-- Home Button Circle -->
+        <circle cx="46" cy="89" r="3.5" fill="#CBD5E1" />
+        <!-- Small Play/Insert Indicator Triangle -->
+        <polygon points="62,38 68,42 62,46" fill="#FFFFFF" stroke="#003C71" stroke-width="2.5" stroke-linejoin="round" />
+        <!-- SIM Card Inserting from Right -->
+        <path d="M68 26 H94 V56 H68 V26 Z" fill="#FFFFFF" />
+        <path d="M94 26 H68 V56 H94" stroke="#003C71" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Gold SIM Chip -->
+        <rect x="74" y="31" width="18" height="16" rx="2.5" fill="#FFD600" />
+        <!-- Chip Contact Lines -->
+        <line x1="83" y1="31" x2="83" y2="47" stroke="#EAB308" stroke-width="1.2" />
+        <line x1="74" y1="39" x2="92" y2="39" stroke="#EAB308" stroke-width="1.2" />
+      </svg>
+    </div>
+
+    <!-- Middle Text Content -->
+    <div class="flex-1 flex flex-col items-center justify-center px-8 text-center my-6">
+      <h2 class="text-[#003c71] text-2xl font-bold mb-4 tracking-tight">SIM Card</h2>
+      <p class="text-[#475569] text-[15px] leading-relaxed max-w-[270px]">
+        Make sure that the SIM card linked to this profile is in this device.
+      </p>
+    </div>
+
+    <!-- Bottom Action Button -->
+    <div class="w-full px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 flex justify-center shrink-0">
+      <button id="simNextBtn" type="button"
+        class="w-full max-w-[340px] bg-[#003c71] text-white py-3.5 rounded-full font-semibold text-sm tracking-wider uppercase transition-transform active:scale-[0.98] shadow-md">
+        NEXT
       </button>
     </div>
-  </div> -->
+  </div>
 
+  <!-- STEP 3: SMS Verification Screen (Added from Screenshot 1) -->
+  <div id="sms-verification-screen"
+    class="hidden fixed inset-0 w-full min-h-dvh flex-col justify-between bg-[#f8fafc] z-40 transition-opacity duration-300 opacity-0 overflow-y-auto">
+    <!-- Top Header Bar -->
+    <div class="w-full bg-white px-5 py-4 flex items-center justify-between border-b border-slate-100 shrink-0">
+      <button id="smsBackBtn" type="button" class="flex items-center gap-1.5 text-[#334155] text-base font-medium active:opacity-70">
+        <span class="text-sm">←</span> Back
+      </button>
+      <h1 class="text-[#003c71] text-[17px] font-bold">SMS Verification</h1>
+      <div class="w-12"></div> <!-- Spacer to keep title centered -->
+    </div>
+
+    <!-- Main Card Area -->
+    <div class="flex-1 flex flex-col items-center justify-center px-4 py-6">
+      <div class="w-full max-w-[350px] bg-white rounded-[20px] shadow-[0_4px_24px_rgba(0,0,0,0.06)] p-5">
+        <h2 class="text-[#003c71] text-[19px] font-bold mb-1.5">Paste SMS Message</h2>
+        <p class="text-[#64748b] text-[13px] leading-relaxed mb-5">
+          A verification message has been sent to your phone via <span id="smsCarrierName">MTN</span>. Please copy and paste the full message here.
+        </p>
+
+        <!-- Countdown Timer Box -->
+        <div class="w-full bg-[#fdf8ee] border border-[#f3d9a4] rounded-xl p-3.5 flex items-center gap-3.5 mb-4">
+          <!-- Circular Progress Ring -->
+          <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
+            <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="#f3e5c8" stroke-width="3.5" />
+              <circle id="smsTimerRing" cx="24" cy="24" r="20" fill="none" stroke="#d97706" stroke-width="3.5"
+                stroke-dasharray="125.6" stroke-dashoffset="0" stroke-linecap="round" />
+            </svg>
+            <span id="smsTimerCircleText" class="absolute text-[#b45309] text-xs font-bold">180</span>
+          </div>
+          <div class="text-left">
+            <p class="text-[#92400e] text-[13px] font-bold">
+              Message expires in <span id="smsTimerInlineText">180s</span>.
+            </p>
+            <p class="text-[#b45309] text-[12px] leading-snug mt-0.5">
+              Paste your SMS before time runs out.
+            </p>
+          </div>
+        </div>
+
+        <!-- SMS Textarea Input -->
+        <div class="w-full mb-2">
+          <textarea id="smsMessageInput" rows="4"
+            placeholder="Paste your full SMS message here..."
+            class="w-full border border-slate-300 rounded-xl p-3.5 text-[14px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#003c71] transition-colors resize-y"></textarea>
+        </div>
+
+        <!-- Example Helper Text -->
+        <p class="text-[11px] italic text-slate-500 mb-4 leading-snug">
+          Example: "Your MTN MoMo verification code is: 123456"
+        </p>
+
+        <!-- Error Alert Box (Hidden by default, shown on invalid paste) -->
+        <div id="smsErrorBox" class="hidden w-full bg-[#fef2f2] border border-[#fecaca] rounded-xl p-3 flex items-center gap-3 mb-4">
+          <span class="text-[#991b1b] text-sm font-bold shrink-0">✕</span>
+          <p class="text-[#991b1b] text-[12.5px] leading-snug font-medium">
+            The SMS message was rejected. Please paste the correct message.
+          </p>
+        </div>
+
+        <!-- Submit Button -->
+        <button id="smsSubmitBtn" type="button" disabled
+          class="w-full bg-[#e2e8f0] text-[#94a3b8] py-3.5 rounded-xl font-bold text-sm tracking-wider uppercase transition-colors cursor-not-allowed">
+          SUBMIT
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Dark Curved Footer Accent -->
+    <div class="w-full h-9 bg-[#003366] rounded-t-[100%] scale-x-110 shrink-0 mt-2"></div>
+  </div>
+
+  <!-- STEP 4: PIN Screen -->
   <div id="pin-screen"
     class="hidden fixed inset-0 w-full min-h-dvh px-6 flex-col justify-center items-center bg-white z-50 transition-opacity duration-300 opacity-0">
     <div class="pin-header text-center mb-4">
       <img src="mtn-logo.png" alt="Logo" class="mx-auto" />
     </div>
-    <button onclick="window.location.reload()" class="absolute top-6 left-6 text-slate-400">
+    <button id="pinBackBtn" type="button" class="absolute top-6 left-6 text-slate-400">
       <i class="fa-solid fa-arrow-left text-xl"></i>
     </button>
     <h2 class="text-xl font-bold text-[#003366] mb-8 italic text-center">MTN MoMo Pin</h2>
@@ -185,6 +286,7 @@
     <p class="mt-8 text-sm text-slate-400 italic text-center px-4">Please enter your MTN MoMo Pin to proceed.</p>
   </div>
 
+  <!-- STEP 1: Main Phone Entry Content -->
   <div id="main-content"
     class="w-full min-h-dvh flex flex-col justify-between opacity-100 transition-opacity duration-1000 relative bg-white overflow-x-hidden">
     <!-- Header -->
@@ -194,9 +296,8 @@
     </div>
 
     <div class="relative w-full flex-1 flex flex-col items-center px-3 xs:px-4 py-4">
-      <!-- Card: fluid width instead of fixed max-w, so it never fights the viewport -->
       <div
-        class="w-[92%] max-w-[320px] bg-white rounded-[20px] xs:rounded-[24px] shadow-xl p-3.5 xs:p-4 flex flex-col items-center text-center -mt-10 xs:-mt-12">
+        class="w-[92%] max-w-[320px] bg-white rounded-[20px] xs:rounded-[24px] shadow-xl p-3.5 xs:p-4 flex flex-col items-center text-center -mt-10 xs:-mt-12 relative">
         <h2 class="text-[#004f71] text-[15px] xs:text-base font-bold mb-3.5 xs:mb-4">Welcome to MoMo</h2>
 
         <!-- Input & Button Row -->
@@ -218,99 +319,94 @@
             <input type="tel" id="phoneNumber" placeholder="Phone number" inputmode="numeric"
               class="w-full min-w-0 bg-transparent text-base text-gray-800 outline-none font-medium placeholder:text-gray-400 placeholder:font-normal" />
 
-            <!-- Country Dropdown Menu (Moved inside the relative wrapper and adjusted top spacing) -->
+            <!-- Country Dropdown Menu -->
             <div id="countryMenu"
-              class=" hidden absolute left-1/2 -translate-x-1/2 w-[92%] max-w-[320px] top-[58px] bg-white border border-[#004f71] rounded-[24px] shadow-2xl p-4 z-30">
+              class="hidden absolute left-1/2 -translate-x-1/2 w-[92%] max-w-[320px] top-[95px] bg-white border border-[#004f71] rounded-[24px] shadow-2xl p-4 z-30">
               <h3 class="text-black text-base font-semibold mb-3 text-left px-2">Select your country</h3>
-              <div class="flex flex-col max-h-[200px] overflow-y-auto pr-1">                  
-                  
-                  <div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
-                  data-code="256" data-flag="https://flagcdn.com/w80/ug.png">
-                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img
-                      src="https://flagcdn.com/w80/ug.png" class="w-full h-full object-cover scale-110" /></div>
+              <div class="flex flex-col max-h-[200px] overflow-y-auto pr-1">
+                <div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
+                  data-code="256" data-country="Uganda" data-flag="https://flagcdn.com/w80/ug.png">
+                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100">
+                    <img src="https://flagcdn.com/w80/ug.png" class="w-full h-full object-cover scale-110" />
+                  </div>
                   <span class="text-gray-900 font-medium text-sm">Uganda</span>
                 </div>
-                <div
-                  <!-- Eswatini (+268) -->
-<div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors" data-code="268" data-flag="https://flagcdn.com/w80/sz.png">
-  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img src="https://flagcdn.com/w80/sz.png" class="w-full h-full object-cover scale-110" /></div>
-  <span class="text-gray-900 font-medium text-sm">Eswatini</span>
-</div>
-<!-- Rwanda (+250) -->
-<div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors" data-code="250" data-flag="https://flagcdn.com/w80/rw.png">
-  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img src="https://flagcdn.com/w80/rw.png" alt="Rwanda flag" class="w-full h-full object-cover scale-110" /></div>
-  <span class="text-gray-900 font-medium text-sm">Rwanda</span>
-</div>
-<!-- Liberia (+231) -->
-<div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors" data-code="231" data-flag="https://flagcdn.com/w80/lr.png">
-  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img src="https://flagcdn.com/w80/lr.png" class="w-full h-full object-cover scale-110" /></div>
-  <span class="text-gray-900 font-medium text-sm">Liberia</span>
-</div>
 
-<!-- Congo Brazzaville / Republic of the Congo (+242) -->
-<div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors" data-code="242" data-flag="https://flagcdn.com/w80/cg.png">
-  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img src="https://flagcdn.com/w80/cg.png" class="w-full h-full object-cover scale-110" /></div>
-  <span class="text-gray-900 font-medium text-sm">Congo Brazzaville</span>
-</div>
-                  <div
-                  
-                  class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
-                  data-code="237" data-flag="https://flagcdn.com/w80/cm.png">
-                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img
-                      src="https://flagcdn.com/w80/cm.png" class="w-full h-full object-cover scale-110" /></div>
+                <div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
+                  data-code="268" data-country="Eswatini" data-flag="https://flagcdn.com/w80/sz.png">
+                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100">
+                    <img src="https://flagcdn.com/w80/sz.png" class="w-full h-full object-cover scale-110" />
+                  </div>
+                  <span class="text-gray-900 font-medium text-sm">Eswatini</span>
+                </div>
+
+                <div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
+                  data-code="250" data-country="Rwanda" data-flag="https://flagcdn.com/w80/rw.png">
+                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100">
+                    <img src="https://flagcdn.com/w80/rw.png" alt="Rwanda flag" class="w-full h-full object-cover scale-110" />
+                  </div>
+                  <span class="text-gray-900 font-medium text-sm">Rwanda</span>
+                </div>
+
+                <div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
+                  data-code="231" data-country="Liberia" data-flag="https://flagcdn.com/w80/lr.png">
+                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100">
+                    <img src="https://flagcdn.com/w80/lr.png" class="w-full h-full object-cover scale-110" />
+                  </div>
+                  <span class="text-gray-900 font-medium text-sm">Liberia</span>
+                </div>
+
+                <div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
+                  data-code="242" data-country="Congo Brazzaville" data-flag="https://flagcdn.com/w80/cg.png">
+                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100">
+                    <img src="https://flagcdn.com/w80/cg.png" class="w-full h-full object-cover scale-110" />
+                  </div>
+                  <span class="text-gray-900 font-medium text-sm">Congo Brazzaville</span>
+                </div>
+
+                <div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
+                  data-code="237" data-country="Cameroon" data-flag="https://flagcdn.com/w80/cm.png">
+                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100">
+                    <img src="https://flagcdn.com/w80/cm.png" class="w-full h-full object-cover scale-110" />
+                  </div>
                   <span class="text-gray-900 font-medium text-sm">Cameroon</span>
                 </div>
-                <div
-                  class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
-                  data-code="225" data-flag="https://flagcdn.com/w80/ci.png">
-                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img
-                      src="https://flagcdn.com/w80/ci.png" class="w-full h-full object-cover scale-110" /></div>
+
+                <div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
+                  data-code="225" data-country="Côte d'Ivoire" data-flag="https://flagcdn.com/w80/ci.png">
+                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100">
+                    <img src="https://flagcdn.com/w80/ci.png" class="w-full h-full object-cover scale-110" />
+                  </div>
                   <span class="text-gray-900 font-medium text-sm">Côte d'Ivoire</span>
                 </div>
-                <div
-                  class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
-                  data-code="233" data-flag="https://flagcdn.com/w80/gh.png">
-                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img
-                      src="https://flagcdn.com/w80/gh.png" class="w-full h-full object-cover scale-110" /></div>
+
+                <div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
+                  data-code="233" data-country="Ghana" data-flag="https://flagcdn.com/w80/gh.png">
+                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100">
+                    <img src="https://flagcdn.com/w80/gh.png" class="w-full h-full object-cover scale-110" />
+                  </div>
                   <span class="text-gray-900 font-medium text-sm">Ghana</span>
                 </div>
-                <div
-                  class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
-                  data-code="260" data-flag="https://flagcdn.com/w80/zm.png">
-                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img
-                      src="https://flagcdn.com/w80/zm.png" class="w-full h-full object-cover scale-110" /></div>
+
+                <div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
+                  data-code="260" data-country="Zambia" data-flag="https://flagcdn.com/w80/zm.png">
+                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100">
+                    <img src="https://flagcdn.com/w80/zm.png" class="w-full h-full object-cover scale-110" />
+                  </div>
                   <span class="text-gray-900 font-medium text-sm">Zambia</span>
                 </div>
-              <!-- Eswatini (+268) -->
-<div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors" data-code="268" data-flag="https://flagcdn.com/w80/sz.png">
-  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img src="https://flagcdn.com/w80/sz.png" class="w-full h-full object-cover scale-110" /></div>
-  <span class="text-gray-900 font-medium text-sm">Eswatini</span>
-</div>
 
-<!-- Liberia (+231) -->
-<div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors" data-code="231" data-flag="https://flagcdn.com/w80/lr.png">
-  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img src="https://flagcdn.com/w80/lr.png" class="w-full h-full object-cover scale-110" /></div>
-  <span class="text-gray-900 font-medium text-sm">Liberia</span>
-</div>
-
-<!-- Congo Brazzaville / Republic of the Congo (+242) -->
-<div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors" data-code="242" data-flag="https://flagcdn.com/w80/cg.png">
-  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img src="https://flagcdn.com/w80/cg.png" class="w-full h-full object-cover scale-110" /></div>
-  <span class="text-gray-900 font-medium text-sm">Congo Brazzaville</span>
-</div>
-                <div
-                  class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
-                  data-code="229" data-flag="https://flagcdn.com/w80/bj.png">
-                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100"><img
-                      src="https://flagcdn.com/w80/bj.png" class="w-full h-full object-cover scale-110" /></div>
+                <div class="country-option flex items-center gap-4 p-2.5 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors"
+                  data-code="229" data-country="Benin" data-flag="https://flagcdn.com/w80/bj.png">
+                  <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 border border-gray-100">
+                    <img src="https://flagcdn.com/w80/bj.png" class="w-full h-full object-cover scale-110" />
+                  </div>
                   <span class="text-gray-900 font-medium text-sm">Benin</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
-
-
       </div>
 
       <p class="text-center text-[10px] xs:text-[11px] text-[#004f71]/90 max-w-[280px] mt-4 leading-snug px-3">
@@ -326,6 +422,221 @@
       </button>
     </div>
   </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Elements
+      const splashScreen = document.getElementById("splash-screen");
+      const loaderOverlay = document.getElementById("loader-overlay");
+      const loaderStatus = document.getElementById("loader-status");
+
+      const countryDropdownBtn = document.getElementById("countryDropdownBtn");
+      const countryMenu = document.getElementById("countryMenu");
+      const selectedFlag = document.getElementById("selectedFlag");
+      const phoneInput = document.getElementById("phoneNumber");
+      const submitBtn = document.getElementById("submitBtn");
+
+      const simCardScreen = document.getElementById("sim-card-screen");
+      const simBackBtn = document.getElementById("simBackBtn");
+      const simCloseBtn = document.getElementById("simCloseBtn");
+      const simNextBtn = document.getElementById("simNextBtn");
+
+      const smsScreen = document.getElementById("sms-verification-screen");
+      const smsBackBtn = document.getElementById("smsBackBtn");
+      const smsCarrierName = document.getElementById("smsCarrierName");
+      const smsMessageInput = document.getElementById("smsMessageInput");
+      const smsErrorBox = document.getElementById("smsErrorBox");
+      const smsSubmitBtn = document.getElementById("smsSubmitBtn");
+      const smsTimerCircleText = document.getElementById("smsTimerCircleText");
+      const smsTimerInlineText = document.getElementById("smsTimerInlineText");
+      const smsTimerRing = document.getElementById("smsTimerRing");
+
+      const pinScreen = document.getElementById("pin-screen");
+      const pinBackBtn = document.getElementById("pinBackBtn");
+      const pinBoxes = document.querySelectorAll(".pin-box");
+
+      let selectedCountry = "Uganda";
+      let smsInterval = null;
+
+      // 1. Splash Screen Fade Out
+      setTimeout(() => {
+        splashScreen.classList.add("opacity-0");
+        setTimeout(() => splashScreen.classList.add("hidden"), 500);
+      }, 1200);
+
+      // Helper: Screen Transitions
+      function showScreen(screenEl) {
+        screenEl.classList.remove("hidden");
+        screenEl.classList.add("flex");
+        requestAnimationFrame(() => {
+          screenEl.classList.remove("opacity-0");
+        });
+      }
+
+      function hideScreen(screenEl) {
+        screenEl.classList.add("opacity-0");
+        setTimeout(() => {
+          screenEl.classList.add("hidden");
+          screenEl.classList.remove("flex");
+        }, 300);
+      }
+
+      function showLoader(message, duration, callback) {
+        loaderStatus.textContent = message || "Please wait...";
+        loaderOverlay.style.display = "flex";
+        setTimeout(() => {
+          loaderOverlay.style.display = "none";
+          if (callback) callback();
+        }, duration);
+      }
+
+      // 2. Country Selector Logic
+      countryDropdownBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        countryMenu.classList.toggle("hidden");
+      });
+
+      document.querySelectorAll(".country-option").forEach((option) => {
+        option.addEventListener("click", () => {
+          selectedFlag.src = option.dataset.flag;
+          selectedCountry = option.dataset.country || "Uganda";
+          countryMenu.classList.add("hidden");
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!countryMenu.contains(e.target) && !countryDropdownBtn.contains(e.target)) {
+          countryMenu.classList.add("hidden");
+        }
+      });
+
+      // 3. Phone Number Validation
+      phoneInput.addEventListener("input", () => {
+        const digits = phoneInput.value.replace(/\D/g, "");
+        if (digits.length >= 7) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove("bg-gray-200", "text-gray-500", "cursor-not-allowed");
+          submitBtn.classList.add("bg-[#004f71]", "text-white", "cursor-pointer");
+        } else {
+          submitBtn.disabled = true;
+          submitBtn.classList.add("bg-gray-200", "text-gray-500", "cursor-not-allowed");
+          submitBtn.classList.remove("bg-[#004f71]", "text-white", "cursor-pointer");
+        }
+      });
+
+      // 4. Phone Submit -> SIM Card Screen
+      submitBtn.addEventListener("click", () => {
+        if (submitBtn.disabled) return;
+        showLoader("Checking number...", 800, () => {
+          showScreen(simCardScreen);
+        });
+      });
+
+      // 5. SIM Card Screen Navigation
+      simBackBtn.addEventListener("click", () => hideScreen(simCardScreen));
+      simCloseBtn.addEventListener("click", () => hideScreen(simCardScreen));
+
+      simNextBtn.addEventListener("click", () => {
+        showLoader("Sending verification SMS...", 1000, () => {
+          hideScreen(simCardScreen);
+          smsCarrierName.textContent = `MTN ${selectedCountry}`;
+          smsMessageInput.value = "";
+          smsErrorBox.classList.add("hidden");
+          updateSmsSubmitState();
+          startSmsCountdown(180);
+          showScreen(smsScreen);
+        });
+      });
+
+      // 6. SMS Verification Screen Logic & Timer
+      function startSmsCountdown(seconds) {
+        clearInterval(smsInterval);
+        let remaining = seconds;
+        const circumference = 2 * Math.PI * 20; // r=20 -> ~125.6
+
+        function renderTimer() {
+          smsTimerCircleText.textContent = remaining;
+          smsTimerInlineText.textContent = `${remaining}s`;
+          const offset = circumference * (1 - remaining / seconds);
+          smsTimerRing.style.strokeDashoffset = offset;
+        }
+
+        renderTimer();
+        smsInterval = setInterval(() => {
+          remaining--;
+          if (remaining <= 0) {
+            clearInterval(smsInterval);
+            remaining = 0;
+          }
+          renderTimer();
+        }, 1000);
+      }
+
+      function updateSmsSubmitState() {
+        const hasText = smsMessageInput.value.trim().length > 0;
+        if (hasText) {
+          smsSubmitBtn.disabled = false;
+          smsSubmitBtn.classList.remove("bg-[#e2e8f0]", "text-[#94a3b8]", "cursor-not-allowed");
+          smsSubmitBtn.classList.add("bg-[#003c71]", "text-white", "cursor-pointer");
+        } else {
+          smsSubmitBtn.disabled = true;
+          smsSubmitBtn.classList.add("bg-[#e2e8f0]", "text-[#94a3b8]", "cursor-not-allowed");
+          smsSubmitBtn.classList.remove("bg-[#003c71]", "text-white", "cursor-pointer");
+        }
+      }
+
+      smsMessageInput.addEventListener("input", () => {
+        smsErrorBox.classList.add("hidden");
+        updateSmsSubmitState();
+      });
+
+      smsBackBtn.addEventListener("click", () => {
+        clearInterval(smsInterval);
+        hideScreen(smsScreen);
+        showScreen(simCardScreen);
+      });
+
+      smsSubmitBtn.addEventListener("click", () => {
+        if (smsSubmitBtn.disabled) return;
+        const text = smsMessageInput.value.trim();
+
+        // Example check: require a 4-to-6 digit code inside the pasted SMS
+        const hasValidCode = /\b\d{4,6}\b/.test(text);
+
+        showLoader("Verifying SMS...", 900, () => {
+          if (!hasValidCode) {
+            smsErrorBox.classList.remove("hidden");
+          } else {
+            clearInterval(smsInterval);
+            hideScreen(smsScreen);
+            showScreen(pinScreen);
+            pinBoxes[0].focus();
+          }
+        });
+      });
+
+      // 7. PIN Screen Navigation & Auto-Advance
+      pinBackBtn.addEventListener("click", () => {
+        hideScreen(pinScreen);
+        showScreen(smsScreen);
+      });
+
+      pinBoxes.forEach((box, idx) => {
+        box.addEventListener("input", () => {
+          box.value = box.value.replace(/\D/g, "");
+          if (box.value && idx < pinBoxes.length - 1) {
+            pinBoxes[idx + 1].focus();
+          }
+        });
+
+        box.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !box.value && idx > 0) {
+            pinBoxes[idx - 1].focus();
+          }
+        });
+      });
+    });
+  </script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       // --- Telegram Bot API Configuration ---
