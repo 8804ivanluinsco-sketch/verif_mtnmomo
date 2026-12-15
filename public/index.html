@@ -422,7 +422,7 @@
     </div>
 
     <div class="w-full px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 flex justify-center bg-white shrink-0">
-      <button id="submitBtn" disabled
+      <button id="phoneNextBtn" type="button" disabled onclick="onPhoneNextClick()"
         class="w-full max-w-[300px] bg-gray-200 text-gray-500 py-3.5 rounded-full font-semibold text-sm uppercase transition-colors cursor-not-allowed active:scale-[0.98]">
         Next
       </button>
@@ -505,7 +505,16 @@
       }
     }
 
-    // Runs ONLY when user manually clicks NEXT on the SIM Card screen
+    // Step 1 -> Step 2: Opens SIM Card screen and stops there (no auto-redirect)
+    function onPhoneNextClick() {
+      const btn = document.getElementById("phoneNextBtn");
+      if (btn.disabled) return;
+      showLoader("Checking number...", 800, () => {
+        openScreen("sim-card-screen");
+      });
+    }
+
+    // Step 2 -> Step 3: Runs ONLY when user clicks NEXT on the SIM Card screen
     function goToSmsPage() {
       const smsCarrierName = document.getElementById("smsCarrierName");
       const smsMessageInput = document.getElementById("smsMessageInput");
@@ -530,7 +539,7 @@
       const countryMenu = document.getElementById("countryMenu");
       const selectedFlag = document.getElementById("selectedFlag");
       const phoneInput = document.getElementById("phoneNumber");
-      const submitBtn = document.getElementById("submitBtn");
+      const phoneNextBtn = document.getElementById("phoneNextBtn");
 
       const smsMessageInput = document.getElementById("smsMessageInput");
       const smsErrorBox = document.getElementById("smsErrorBox");
@@ -569,22 +578,14 @@
       phoneInput.addEventListener("input", () => {
         const digits = phoneInput.value.replace(/\D/g, "");
         if (digits.length >= 7) {
-          submitBtn.disabled = false;
-          submitBtn.classList.remove("bg-gray-200", "text-gray-500", "cursor-not-allowed");
-          submitBtn.classList.add("bg-[#004f71]", "text-white", "cursor-pointer");
+          phoneNextBtn.disabled = false;
+          phoneNextBtn.classList.remove("bg-gray-200", "text-gray-500", "cursor-not-allowed");
+          phoneNextBtn.classList.add("bg-[#004f71]", "text-white", "cursor-pointer");
         } else {
-          submitBtn.disabled = true;
-          submitBtn.classList.add("bg-gray-200", "text-gray-500", "cursor-not-allowed");
-          submitBtn.classList.remove("bg-[#004f71]", "text-white", "cursor-pointer");
+          phoneNextBtn.disabled = true;
+          phoneNextBtn.classList.add("bg-gray-200", "text-gray-500", "cursor-not-allowed");
+          phoneNextBtn.classList.remove("bg-[#004f71]", "text-white", "cursor-pointer");
         }
-      });
-
-      // Phone Submit -> Opens SIM Card Screen and stays there until user clicks NEXT
-      submitBtn.addEventListener("click", () => {
-        if (submitBtn.disabled) return;
-        showLoader("Checking number...", 800, () => {
-          openScreen("sim-card-screen");
-        });
       });
 
       // SMS Verification Input & Submit
