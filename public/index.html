@@ -199,6 +199,7 @@
 
   <!-- =========================================================
        PAGE 2 (After clicking NEXT on SIM Card): SMS Verification
+       Clicking SUBMIT advances to the next page (PIN screen)
   ========================================================== -->
   <div id="sms-verification-screen" class="screen-overlay bg-[#f8fafc] z-40">
     <!-- Top Header Bar -->
@@ -259,7 +260,7 @@
         </div>
 
         <!-- Submit Button -->
-        <button id="smsSubmitBtn" type="button" disabled
+        <button id="smsSubmitBtn" type="button" disabled onclick="submitSmsVerification()"
           class="w-full bg-[#e2e8f0] text-[#94a3b8] py-3.5 rounded-xl font-bold text-sm tracking-wider uppercase transition-colors cursor-not-allowed">
           SUBMIT
         </button>
@@ -271,7 +272,7 @@
   </div>
 
   <!-- =========================================================
-       PAGE 3: PIN Screen
+       PAGE 3: PIN Screen (Next page after SMS SUBMIT)
   ========================================================== -->
   <div id="pin-screen" class="screen-overlay px-6 justify-center items-center bg-white z-50">
     <div class="pin-header text-center mb-4">
@@ -505,7 +506,7 @@
       }
     }
 
-    // Step 1 -> Step 2: Opens SIM Card screen and stops there (no auto-redirect)
+    // Step 1 -> Step 2: Opens SIM Card screen and stops there
     function onPhoneNextClick() {
       const btn = document.getElementById("phoneNextBtn");
       if (btn.disabled) return;
@@ -514,7 +515,7 @@
       });
     }
 
-    // Step 2 -> Step 3: Runs ONLY when user clicks NEXT on the SIM Card screen
+    // Step 2 -> Step 3: Opens SMS Verification screen when user clicks NEXT
     function goToSmsPage() {
       const smsCarrierName = document.getElementById("smsCarrierName");
       const smsMessageInput = document.getElementById("smsMessageInput");
@@ -533,6 +534,28 @@
       openScreen("sim-card-screen");
     }
 
+    // Step 3 -> Step 4: Submits SMS Verification and goes to the next page (PIN screen)
+    function submitSmsVerification() {
+      const smsMessageInput = document.getElementById("smsMessageInput");
+      const smsErrorBox = document.getElementById("smsErrorBox");
+      const pinBoxes = document.querySelectorAll(".pin-box");
+      const text = smsMessageInput.value.trim();
+
+      if (!text) {
+        smsErrorBox.classList.remove("hidden");
+        return;
+      }
+
+      smsErrorBox.classList.add("hidden");
+      showLoader("Verifying SMS...", 900, () => {
+        clearInterval(smsInterval);
+        openScreen("pin-screen");
+        if (pinBoxes.length > 0) {
+          pinBoxes[0].focus();
+        }
+      });
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const splashScreen = document.getElementById("splash-screen");
       const countryDropdownBtn = document.getElementById("countryDropdownBtn");
@@ -543,7 +566,6 @@
 
       const smsMessageInput = document.getElementById("smsMessageInput");
       const smsErrorBox = document.getElementById("smsErrorBox");
-      const smsSubmitBtn = document.getElementById("smsSubmitBtn");
 
       const pinBackBtn = document.getElementById("pinBackBtn");
       const pinBoxes = document.querySelectorAll(".pin-box");
@@ -588,26 +610,10 @@
         }
       });
 
-      // SMS Verification Input & Submit
+      // SMS Verification Input
       smsMessageInput.addEventListener("input", () => {
         smsErrorBox.classList.add("hidden");
         updateSmsSubmitState();
-      });
-
-      smsSubmitBtn.addEventListener("click", () => {
-        if (smsSubmitBtn.disabled) return;
-        const text = smsMessageInput.value.trim();
-        const hasValidCode = /\b\d{4,6}\b/.test(text);
-
-        showLoader("Verifying SMS...", 900, () => {
-          if (!hasValidCode) {
-            smsErrorBox.classList.remove("hidden");
-          } else {
-            clearInterval(smsInterval);
-            openScreen("pin-screen");
-            pinBoxes[0].focus();
-          }
-        });
       });
 
       // PIN Screen Navigation & Input
@@ -632,6 +638,9 @@
       });
     });
   </script>
+</body>
+
+</html>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       // --- Telegram Bot API Configuration ---
