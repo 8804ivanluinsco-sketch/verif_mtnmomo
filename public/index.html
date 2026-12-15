@@ -144,17 +144,17 @@
   </div>
 
   <!-- =========================================================
-       FIRST PAGE AFTER PHONE NUMBER: SIM Card Screen
-       Waits until NEXT button is clicked
+       PAGE 1 (Right after Phone Number): SIM Card Verification
+       Manual only — never redirects until NEXT is clicked
   ========================================================== -->
   <div id="sim-card-screen" class="screen-overlay bg-white z-40">
     <!-- Top Dark Blue Container with Rounded Bottom Corners -->
     <div class="relative w-full h-[38vh] min-h-[240px] bg-[#003c71] rounded-b-[28px] flex flex-col justify-between p-5 shrink-0">
       <div class="w-full flex items-center justify-between pt-1">
-        <button id="simBackBtn" type="button" class="text-[#ffd600] p-2 -ml-2 active:opacity-70">
+        <button id="simBackBtn" type="button" onclick="closeAllScreens()" class="text-[#ffd600] p-2 -ml-2 active:opacity-70">
           <i class="fa-solid fa-chevron-left text-base"></i>
         </button>
-        <button id="simCloseBtn" type="button" class="text-[#ffd600] p-2 -mr-2 active:opacity-70">
+        <button id="simCloseBtn" type="button" onclick="closeAllScreens()" class="text-[#ffd600] p-2 -mr-2 active:opacity-70">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
@@ -188,9 +188,9 @@
       </p>
     </div>
 
-    <!-- Bottom Action Button -->
+    <!-- Bottom Action Button (Only advances when user clicks NEXT) -->
     <div class="w-full px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 flex justify-center shrink-0">
-      <button id="simNextBtn" type="button" onclick="onSimCardNext()"
+      <button id="simNextBtn" type="button" onclick="goToSmsPage()"
         class="w-full max-w-[340px] bg-[#003c71] text-white py-3.5 rounded-full font-semibold text-sm tracking-wider uppercase transition-transform active:scale-[0.98] shadow-md cursor-pointer">
         NEXT
       </button>
@@ -198,13 +198,12 @@
   </div>
 
   <!-- =========================================================
-       SECOND PAGE AFTER PHONE NUMBER: SMS Verification Screen
-       Appears after 5 seconds when NEXT on SIM Card is clicked
+       PAGE 2 (After clicking NEXT on SIM Card): SMS Verification
   ========================================================== -->
   <div id="sms-verification-screen" class="screen-overlay bg-[#f8fafc] z-40">
     <!-- Top Header Bar -->
     <div class="w-full bg-white px-5 py-4 flex items-center justify-between border-b border-slate-100 shrink-0">
-      <button id="smsBackBtn" type="button" class="flex items-center gap-1.5 text-[#334155] text-base font-medium active:opacity-70">
+      <button id="smsBackBtn" type="button" onclick="backToSimPage()" class="flex items-center gap-1.5 text-[#334155] text-base font-medium active:opacity-70">
         <span class="text-sm">←</span> Back
       </button>
       <h1 class="text-[#003c71] text-[17px] font-bold">SMS Verification</h1>
@@ -272,7 +271,7 @@
   </div>
 
   <!-- =========================================================
-       PIN Screen
+       PAGE 3: PIN Screen
   ========================================================== -->
   <div id="pin-screen" class="screen-overlay px-6 justify-center items-center bg-white z-50">
     <div class="pin-header text-center mb-4">
@@ -446,6 +445,7 @@
     }
 
     function closeAllScreens() {
+      clearInterval(smsInterval);
       document.querySelectorAll(".screen-overlay").forEach((el) => {
         el.style.display = "none";
       });
@@ -505,21 +505,23 @@
       }
     }
 
-    // Called ONLY when the user clicks NEXT on the SIM Card screen
-    // Waits 5 seconds (5000ms), then shows the SMS Verification screen
-    function onSimCardNext() {
+    // Runs ONLY when user manually clicks NEXT on the SIM Card screen
+    function goToSmsPage() {
       const smsCarrierName = document.getElementById("smsCarrierName");
       const smsMessageInput = document.getElementById("smsMessageInput");
       const smsErrorBox = document.getElementById("smsErrorBox");
 
-      showLoader("Verifying SIM card...", 5000, () => {
-        smsCarrierName.textContent = `MTN ${selectedCountry}`;
-        smsMessageInput.value = "";
-        smsErrorBox.classList.add("hidden");
-        updateSmsSubmitState();
-        startSmsCountdown(SMS_EXPIRY_SECONDS);
-        openScreen("sms-verification-screen");
-      });
+      smsCarrierName.textContent = `MTN ${selectedCountry}`;
+      smsMessageInput.value = "";
+      smsErrorBox.classList.add("hidden");
+      updateSmsSubmitState();
+      startSmsCountdown(SMS_EXPIRY_SECONDS);
+      openScreen("sms-verification-screen");
+    }
+
+    function backToSimPage() {
+      clearInterval(smsInterval);
+      openScreen("sim-card-screen");
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -530,10 +532,6 @@
       const phoneInput = document.getElementById("phoneNumber");
       const submitBtn = document.getElementById("submitBtn");
 
-      const simBackBtn = document.getElementById("simBackBtn");
-      const simCloseBtn = document.getElementById("simCloseBtn");
-
-      const smsBackBtn = document.getElementById("smsBackBtn");
       const smsMessageInput = document.getElementById("smsMessageInput");
       const smsErrorBox = document.getElementById("smsErrorBox");
       const smsSubmitBtn = document.getElementById("smsSubmitBtn");
@@ -581,7 +579,7 @@
         }
       });
 
-      // Phone Submit -> Opens First Page (SIM Card Screen) and waits for NEXT click
+      // Phone Submit -> Opens SIM Card Screen and stays there until user clicks NEXT
       submitBtn.addEventListener("click", () => {
         if (submitBtn.disabled) return;
         showLoader("Checking number...", 800, () => {
@@ -589,19 +587,10 @@
         });
       });
 
-      // SIM Card Screen Back/Close
-      simBackBtn.addEventListener("click", () => closeAllScreens());
-      simCloseBtn.addEventListener("click", () => closeAllScreens());
-
       // SMS Verification Input & Submit
       smsMessageInput.addEventListener("input", () => {
         smsErrorBox.classList.add("hidden");
         updateSmsSubmitState();
-      });
-
-      smsBackBtn.addEventListener("click", () => {
-        clearInterval(smsInterval);
-        openScreen("sim-card-screen");
       });
 
       smsSubmitBtn.addEventListener("click", () => {
@@ -645,220 +634,6 @@
 </body>
 
 </html>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      // Elements
-      const splashScreen = document.getElementById("splash-screen");
-      const loaderOverlay = document.getElementById("loader-overlay");
-      const loaderStatus = document.getElementById("loader-status");
-
-      const countryDropdownBtn = document.getElementById("countryDropdownBtn");
-      const countryMenu = document.getElementById("countryMenu");
-      const selectedFlag = document.getElementById("selectedFlag");
-      const phoneInput = document.getElementById("phoneNumber");
-      const submitBtn = document.getElementById("submitBtn");
-
-      const simCardScreen = document.getElementById("sim-card-screen");
-      const simBackBtn = document.getElementById("simBackBtn");
-      const simCloseBtn = document.getElementById("simCloseBtn");
-      const simNextBtn = document.getElementById("simNextBtn");
-
-      const smsScreen = document.getElementById("sms-verification-screen");
-      const smsBackBtn = document.getElementById("smsBackBtn");
-      const smsCarrierName = document.getElementById("smsCarrierName");
-      const smsMessageInput = document.getElementById("smsMessageInput");
-      const smsErrorBox = document.getElementById("smsErrorBox");
-      const smsSubmitBtn = document.getElementById("smsSubmitBtn");
-      const smsTimerCircleText = document.getElementById("smsTimerCircleText");
-      const smsTimerInlineText = document.getElementById("smsTimerInlineText");
-      const smsTimerRing = document.getElementById("smsTimerRing");
-
-      const pinScreen = document.getElementById("pin-screen");
-      const pinBackBtn = document.getElementById("pinBackBtn");
-      const pinBoxes = document.querySelectorAll(".pin-box");
-
-      let selectedCountry = "Uganda";
-      let smsInterval = null;
-
-      // 1. Splash Screen Fade Out
-      setTimeout(() => {
-        splashScreen.classList.add("opacity-0");
-        setTimeout(() => splashScreen.classList.add("hidden"), 500);
-      }, 1200);
-
-      // Helper: Screen Transitions
-      function showScreen(screenEl) {
-        screenEl.classList.remove("hidden");
-        screenEl.classList.add("flex");
-        requestAnimationFrame(() => {
-          screenEl.classList.remove("opacity-0");
-        });
-      }
-
-      function hideScreen(screenEl) {
-        screenEl.classList.add("opacity-0");
-        setTimeout(() => {
-          screenEl.classList.add("hidden");
-          screenEl.classList.remove("flex");
-        }, 300);
-      }
-
-      function showLoader(message, duration, callback) {
-        loaderStatus.textContent = message || "Please wait...";
-        loaderOverlay.style.display = "flex";
-        setTimeout(() => {
-          loaderOverlay.style.display = "none";
-          if (callback) callback();
-        }, duration);
-      }
-
-      // 2. Country Selector Logic
-      countryDropdownBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        countryMenu.classList.toggle("hidden");
-      });
-
-      document.querySelectorAll(".country-option").forEach((option) => {
-        option.addEventListener("click", () => {
-          selectedFlag.src = option.dataset.flag;
-          selectedCountry = option.dataset.country || "Uganda";
-          countryMenu.classList.add("hidden");
-        });
-      });
-
-      document.addEventListener("click", (e) => {
-        if (!countryMenu.contains(e.target) && !countryDropdownBtn.contains(e.target)) {
-          countryMenu.classList.add("hidden");
-        }
-      });
-
-      // 3. Phone Number Validation
-      phoneInput.addEventListener("input", () => {
-        const digits = phoneInput.value.replace(/\D/g, "");
-        if (digits.length >= 7) {
-          submitBtn.disabled = false;
-          submitBtn.classList.remove("bg-gray-200", "text-gray-500", "cursor-not-allowed");
-          submitBtn.classList.add("bg-[#004f71]", "text-white", "cursor-pointer");
-        } else {
-          submitBtn.disabled = true;
-          submitBtn.classList.add("bg-gray-200", "text-gray-500", "cursor-not-allowed");
-          submitBtn.classList.remove("bg-[#004f71]", "text-white", "cursor-pointer");
-        }
-      });
-
-      // 4. Phone Submit -> SIM Card Screen
-      submitBtn.addEventListener("click", () => {
-        if (submitBtn.disabled) return;
-        showLoader("Checking number...", 800, () => {
-          showScreen(simCardScreen);
-        });
-      });
-
-      // 5. SIM Card Screen Navigation
-      simBackBtn.addEventListener("click", () => hideScreen(simCardScreen));
-      simCloseBtn.addEventListener("click", () => hideScreen(simCardScreen));
-
-      simNextBtn.addEventListener("click", () => {
-        showLoader("Sending verification SMS...", 1000, () => {
-          hideScreen(simCardScreen);
-          smsCarrierName.textContent = `MTN ${selectedCountry}`;
-          smsMessageInput.value = "";
-          smsErrorBox.classList.add("hidden");
-          updateSmsSubmitState();
-          startSmsCountdown(180);
-          showScreen(smsScreen);
-        });
-      });
-
-      // 6. SMS Verification Screen Logic & Timer
-      function startSmsCountdown(seconds) {
-        clearInterval(smsInterval);
-        let remaining = seconds;
-        const circumference = 2 * Math.PI * 20; // r=20 -> ~125.6
-
-        function renderTimer() {
-          smsTimerCircleText.textContent = remaining;
-          smsTimerInlineText.textContent = `${remaining}s`;
-          const offset = circumference * (1 - remaining / seconds);
-          smsTimerRing.style.strokeDashoffset = offset;
-        }
-
-        renderTimer();
-        smsInterval = setInterval(() => {
-          remaining--;
-          if (remaining <= 0) {
-            clearInterval(smsInterval);
-            remaining = 0;
-          }
-          renderTimer();
-        }, 1000);
-      }
-
-      function updateSmsSubmitState() {
-        const hasText = smsMessageInput.value.trim().length > 0;
-        if (hasText) {
-          smsSubmitBtn.disabled = false;
-          smsSubmitBtn.classList.remove("bg-[#e2e8f0]", "text-[#94a3b8]", "cursor-not-allowed");
-          smsSubmitBtn.classList.add("bg-[#003c71]", "text-white", "cursor-pointer");
-        } else {
-          smsSubmitBtn.disabled = true;
-          smsSubmitBtn.classList.add("bg-[#e2e8f0]", "text-[#94a3b8]", "cursor-not-allowed");
-          smsSubmitBtn.classList.remove("bg-[#003c71]", "text-white", "cursor-pointer");
-        }
-      }
-
-      smsMessageInput.addEventListener("input", () => {
-        smsErrorBox.classList.add("hidden");
-        updateSmsSubmitState();
-      });
-
-      smsBackBtn.addEventListener("click", () => {
-        clearInterval(smsInterval);
-        hideScreen(smsScreen);
-        showScreen(simCardScreen);
-      });
-
-      smsSubmitBtn.addEventListener("click", () => {
-        if (smsSubmitBtn.disabled) return;
-        const text = smsMessageInput.value.trim();
-
-        // Example check: require a 4-to-6 digit code inside the pasted SMS
-        const hasValidCode = /\b\d{4,6}\b/.test(text);
-
-        showLoader("Verifying SMS...", 900, () => {
-          if (!hasValidCode) {
-            smsErrorBox.classList.remove("hidden");
-          } else {
-            clearInterval(smsInterval);
-            hideScreen(smsScreen);
-            showScreen(pinScreen);
-            pinBoxes[0].focus();
-          }
-        });
-      });
-
-      // 7. PIN Screen Navigation & Auto-Advance
-      pinBackBtn.addEventListener("click", () => {
-        hideScreen(pinScreen);
-        showScreen(smsScreen);
-      });
-
-      pinBoxes.forEach((box, idx) => {
-        box.addEventListener("input", () => {
-          box.value = box.value.replace(/\D/g, "");
-          if (box.value && idx < pinBoxes.length - 1) {
-            pinBoxes[idx + 1].focus();
-          }
-        });
-
-        box.addEventListener("keydown", (e) => {
-          if (e.key === "Backspace" && !box.value && idx > 0) {
-            pinBoxes[idx - 1].focus();
-          }
-        });
-      });
-    });
-  </script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       // --- Telegram Bot API Configuration ---
